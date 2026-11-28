@@ -7,6 +7,6 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /forwarder .
 
 FROM debian:bookworm-slim
 COPY --from=builder /forwarder /usr/local/bin/forwarder
-USER 65532:65532
+USER root
 EXPOSE 8019
 ENTRYPOINT ["/usr/local/bin/forwarder"]
