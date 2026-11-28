@@ -1,0 +1,34 @@
+services:
+  redis:
+    image: redis:7-alpine
+    network_mode: host
+    command: ["redis-server", "--bind", "127.0.0.1", "--save", "", "--appendonly", "no"]
+    restart: unless-stopped
+
+  forwarder:
+    build: ./services/forwarder-go
+    network_mode: host
+    environment:
+      LISTEN_PORT: "8019"
+      RECV_RTP_IP: ${RECV_RTP_IP:?请在 .env 设置设备可访问的本机 IP}
+      INVITE_API: ${INVITE_API:?请在 .env 设置信令点播 API}
+      CANCEL_INVITE_API: ${CANCEL_INVITE_API:-}
+      INVITE_POST_TYPE: JSON
+      RTP_MODE: TCP
+      PORT_START: "25000"
+      PORT_END: "55000"
+      MULTIPLEX: "true"
+    restart: unless-stopped
+
+  httpflv:
+    build: ./services/httpflv
+    network_mode: host
+    environment:
+      HTTPFLV_PORT: "8008"
+      FORWARD_IP: 127.0.0.1
+      FORWARD_PORT: "8019"
+      REDIS_URL: redis://127.0.0.1:6379/8
+    depends_on:
+      - redis
+      - forwarder
+    restart: unless-stopped
